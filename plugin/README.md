@@ -1,7 +1,9 @@
 # perform-task plugin contract
 
 `perform-task` (and the `refactor` / `verifier` / `pull-request` agents) are
-stack-agnostic. A repo opts in by providing two files under its own `.claude/`:
+stack-agnostic. Run `/spec-init` in a repo to scaffold the files below from the
+templates and fill them in; or create them by hand. A repo opts in with these
+files under its own `.claude/`:
 
 | File | Role | Template |
 | --- | --- | --- |
@@ -24,7 +26,17 @@ stack-agnostic. A repo opts in by providing two files under its own `.claude/`:
 
 See `templates/project.md` for the full annotated list. Minimum to fill in:
 `engineer`, `architecture`, `build`, `test`, `lint`, `branch`, `capture_dir`.
-`lint_fix`, `run`, `pr` and `spec_tool` have sensible defaults.
+`lint_fix`, `run`, `pr`, `spec_tool` and the whole `issue_tracker` block have
+sensible defaults (tracker defaults to `none`).
+
+## Issue tracker
+
+The optional `issue_tracker` block lets `perform-task` take a ticket ID
+(`PROJ-123`, `AB#1234`, `#12`) as the spec. The agent reaches the tracker via a
+connected **MCP server**, **browser sign-in**, or a **CLI** (`access:`). If
+access isn't ready at run time, the workflow stops and asks the user to connect
+the MCP server or authorise in the browser — nothing is hardcoded. The
+pull-request agent links the PR back to the ticket when `link_back` is true.
 
 ## Shared log
 

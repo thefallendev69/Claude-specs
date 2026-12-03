@@ -31,6 +31,27 @@ Spend tokens only on the task in front of you. Everything below applies until th
 - Screenshots and images are expensive: take one only when a visual result has to be checked, and crop it to the
   area that matters.
 
+## Context & session hygiene
+
+The cheapest token is the one never loaded into context. Over a session:
+
+- **Reset between unrelated tasks.** Start a fresh context (`/clear`) when the
+  next task shares nothing with the last; don't drag a stale transcript along.
+- **Offload fan-out to a subagent.** For a broad search or a noisy build whose
+  *conclusion* is all you need, run it in a subagent so its raw output stays
+  out of the main context — bring back only the answer. (Still don't spawn one
+  for a couple of direct calls.)
+- **Lazy-load long docs.** Keep instructions short; put long reference material
+  in a `references/` file the skill reads only when the task needs it, not
+  inline in `SKILL.md`.
+- **Keep guidance high-signal.** Short CLAUDE.md and project-scoped skills beat
+  a large always-on preamble; prune what no longer earns its tokens.
+- **Right-size the model.** Simple, mechanical steps don't need the biggest
+  model; match it to the work.
+- **Filter output at the boundary.** When a command is unavoidably verbose,
+  pipe it through a filter (grep/jq/head) so only the meaningful lines enter
+  context — don't post-filter a wall of text you already paid to read.
+
 ## Never trade away
 
 Lean doesn't mean careless. Still:

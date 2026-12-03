@@ -25,6 +25,29 @@
 - **lint_fix:** `# e.g. ./gradlew ktlintFormat |   npm run lint:fix | ruff check --fix . && black .`  (optional)
 - **run:** `# e.g. install+launch the app, or `npm run dev` / `go run .`  (optional; verifier uses it)`
 
+## Issue tracker  (optional)
+
+Lets `perform-task` take an issue ID as the spec, fetch the ticket as the
+proposal source, and link the PR back to it. Leave `type: none` to skip.
+
+- **type:** `none`
+  <!-- none | github | jira | azure-devops | linear | <other> -->
+- **access:** `mcp`
+  <!-- How the agent reaches the tracker:
+       mcp     = a connected MCP server exposes the tracker's tools
+       browser = sign in through the browser (claude-in-chrome) and read the issue
+       cli     = a local CLI (e.g. `gh issue view`, `az boards work-item show`) -->
+- **mcp_server:** `# name of the MCP server, if access: mcp (e.g. "Atlassian", "Azure DevOps")`
+- **id_pattern:** `# how IDs look, so a spec arg is recognised as one — e.g. PROJ-123 (Jira), AB#1234 (ADO), #123 (GitHub)`
+- **fetch:** `# access: cli only — command to print an issue, <id> substituted. e.g. gh issue view <id> --json title,body`
+- **link_back:** `true`
+  <!-- Reference the issue ID in the PR title/body; comment the PR link on the
+       issue when the tracker supports it. -->
+
+If `access` is `mcp` but no matching server is connected, or `browser` but the
+agent isn't signed in, `perform-task` stops and asks the user to connect the
+MCP server or authorise in the browser before continuing.
+
 ## Workflow
 
 - **branch:** `<user>/<snake_case>`

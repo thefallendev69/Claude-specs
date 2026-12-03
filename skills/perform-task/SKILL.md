@@ -1,7 +1,7 @@
 ---
 name: perform-task
-description: Run a coding task end to end from a spec (a file path or a text description) — proposal, user approval, then the project's engineer, refactor, verifier and pull-request agents in order. Stack-agnostic; reads project specifics from a per-repo plugin. Use when the user runs /perform-task or asks to perform, build or ship a task from a spec.
-argument-hint: <spec file path | task description> [--draft]
+description: Run a coding task end to end from a spec (a file path, a text description, or an issue ID like PROJ-123 / AB#1234 / #12) — proposal, user approval, then the project's engineer, refactor, verifier and pull-request agents in order. Stack-agnostic; reads project specifics from a per-repo plugin. Use when the user runs /perform-task or asks to perform, build or ship a task from a spec or ticket.
+argument-hint: <spec file path | task description | issue id> [--draft]
 ---
 
 # Perform task
@@ -22,8 +22,33 @@ gate holds. If a gate can't be met, stop and tell the user why.
   too (`skills:` in its file).
 - `--draft` in the arguments → remove it; the PR opens as a draft. Otherwise
   the PR is published (ready for review).
-- The rest is the spec: an existing file → read it; otherwise it is the task
-  description. Empty → ask for the spec and stop.
+- The rest is the spec. Resolve it in this order:
+  1. Matches the config's `issue_tracker.id_pattern` (or the user calls it a
+     ticket) → **resolve the issue** (next subsection) and use the fetched
+     title + description + acceptance criteria as the spec.
+  2. An existing file path → read it.
+  3. Otherwise → it's the task description.
+  - Empty → ask for the spec and stop.
+
+### Resolve an issue (when the spec is a ticket ID)
+
+Read `issue_tracker` from the config and fetch the ticket so its contents
+become the spec:
+
+- **`type: none`** → there's no tracker; treat the arg as a plain description.
+- **`access: mcp`** → use the connected `mcp_server`'s tools to read the issue.
+  If no matching MCP server is connected, **stop** and ask the user to connect
+  it (e.g. the Atlassian / Azure DevOps MCP server), then continue.
+- **`access: browser`** → open the issue with the browser (claude-in-chrome)
+  and read it. If not signed in, **stop** and ask the user to authorise in the
+  browser, then continue.
+- **`access: cli`** → run the config's `fetch` command with `<id>` substituted
+  (e.g. `gh issue view <id> --json title,body`).
+
+Keep the fetched ticket in the change dir as the spec source. Record the issue
+ID in `handoff.md` so later agents (and the PR) can reference it. If `link_back`
+is true, the pull-request agent references the ID in the PR and comments the PR
+link back on the issue.
 
 ### Load the project plugin
 
@@ -86,7 +111,8 @@ Give each agent this prompt, filled in:
 
 ```
 Change: <name>   Branch: <branch>   Draft PR: <yes|no>
-Spec: <file path, or the task description>
+Issue: <tracker id, or none>
+Spec: <file path, the task description, or the fetched ticket>
 Project config: .claude/perform-task.md (build/test/lint/run/pr commands,
   branch pattern, architecture doc). Read it first.
 Shared log: <change dir>/handoff.md — read it, then append your section.
