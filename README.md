@@ -77,6 +77,14 @@ access isn't ready at run time, the workflow stops and asks you to connect the
 MCP server or authorise in the browser; nothing is hardcoded. When done, the
 PR is linked back to the ticket.
 
+## Credits
+
+The spec-driven workflow at the heart of this repo was shaped by
+[**OpenSpec**](https://github.com/fission-ai/openspec) (`@fission-ai/openspec`)
+— its propose → validate → implement → archive flow is the model `perform-task`
+generalises, and OpenSpec remains a first-class `spec_tool` option here. Thanks
+to the OpenSpec authors.
+
 ## Notes
 
 - `spec_tool: openspec` uses the OpenSpec CLI (`@fission-ai/openspec`) for the
