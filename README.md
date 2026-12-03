@@ -1,7 +1,8 @@
 # Claude-specs
 
-My reusable Claude Code **skills** and **workflows**, kept generic so they work
-across any project. The centrepiece is `perform-task`: a fixed pipeline —
+My reusable coding-agent **skills** and **workflows**, kept generic so they work
+across any project and any agent (Claude Code, Codex, Gemini CLI, Cursor, …; see
+_Install globally_). The centrepiece is `perform-task`: a fixed pipeline —
 **propose → engineer → refactor → verify → pull request** — where everything
 stack-specific is supplied by each repo as a small **plugin**. The engineer
 (what "implement" means) is defined per repo; the rest of the pipeline is
@@ -27,20 +28,35 @@ examples/
   android/          worked plugin (Gradle + OpenSpec + GitHub issues), from AndroidAiAutomator
 ```
 
-## Install globally
+## Install globally (any agent)
 
-These are meant to live in `~/.claude/` so every project can use them. Symlink
-(so edits here take effect everywhere):
+The skills and agents are plain Markdown, so they work with any coding agent —
+not just Claude Code. One installer wires up every agent on the machine:
 
 ```sh
-ln -s "$PWD/skills/perform-task" ~/.claude/skills/perform-task
-ln -s "$PWD/skills/spec-init"    ~/.claude/skills/spec-init
-ln -s "$PWD/skills/verify"       ~/.claude/skills/verify
-ln -s "$PWD/skills/lean-mode"    ~/.claude/skills/lean-mode
-ln -s "$PWD/agents/refactor.md"     ~/.claude/agents/refactor.md
-ln -s "$PWD/agents/verifier.md"     ~/.claude/agents/verifier.md
-ln -s "$PWD/agents/pull-request.md" ~/.claude/agents/pull-request.md
+./install.sh
 ```
+
+- **Claude Code** — symlinks the skills into `~/.claude/skills` and the agents
+  into `~/.claude/agents`, so they auto-trigger natively. Symlinks mean edits in
+  this repo take effect everywhere.
+- **Codex, Gemini CLI** — appends a small managed *Claude-specs workflows* block
+  (delimited by `CLAUDE-SPECS:BEGIN/END`) to the agent's global context file
+  (`~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`). The block points at this repo;
+  the agent reads a skill file on demand when a task matches — nothing is
+  preloaded, so the always-on cost stays tiny.
+- **Cursor, Copilot, Aider & co.** — these have no stable *global* context file,
+  so add the block per project: run `./install.sh --project` from a repo to
+  write it into that repo's `AGENTS.md` (which Cursor, Copilot and most agents
+  read).
+
+Re-running is safe (symlinks refreshed, each managed block replaced in place).
+`./install.sh --uninstall` removes the symlinks and blocks. Only the agents
+actually present are touched; existing non-symlink files are backed up to
+`*.pre-claude-specs.bak`.
+
+The non-Claude block lives at `install/agents-block.md` — the single source for
+the agent-neutral pointer.
 
 ## Set up a repo (the plugin)
 
